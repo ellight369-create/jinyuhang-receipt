@@ -41,11 +41,19 @@
     .batch-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #f8fafc; }
     .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
     .batch-thumb { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; background: #fff; }
-    th, td { border: 1px solid var(--border); padding: 5px; text-align: left; }
-    th { background: #f1f5f9; }
-    td input { width: 100%; border: none; padding: 4px; font-size: 0.88rem; background: transparent; }
-    td input:focus { outline: 2px solid var(--primary); background: #fff; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; background: #fff; table-layout: fixed; }
+    th, td { border: 1px solid var(--border); padding: 6px 4px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; text-align: center; }
+    td input {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 6px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+    td input:focus { outline: 2px solid var(--primary); border-color: transparent; background: #fff; }
     .table-wrap { overflow-x: auto; }
     .status { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 0.9rem; display: none; line-height: 1.5; }
     .status.info { background: #e0f2fe; color: #0369a1; display: block; }
@@ -352,14 +360,11 @@
         <table>
           <thead>
             <tr>
-              <th style="width:15%">日期</th>
-              <th style="width:16%">對象</th>
-              <th style="width:14%">品項</th>
-              <th style="width:12%">重量</th>
-              <th style="width:11%">單價</th>
-              <th style="width:14%">金額</th>
-              <th style="width:12%">備註</th>
-              <th style="width:6%">刪</th>
+              <th style="width:28%">日期</th>
+              <th style="width:22%">對象</th>
+              <th style="width:22%">品項</th>
+              <th style="width:18%">重量</th>
+              <th style="width:10%">刪</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -375,11 +380,8 @@
         <td><input type="text" value="${r.date || ''}" /></td>
         <td><input type="text" value="${r.target || ''}" /></td>
         <td><input type="text" value="${r.item || ''}" /></td>
-        <td><input type="number" step="any" value="${r.weight ?? 0}" /></td>
-        <td><input type="number" step="any" value="${r.price ?? 0}" /></td>
-        <td><input type="number" step="any" value="${r.amount ?? 0}" /></td>
-        <td><input type="text" value="${r.note || ''}" /></td>
-        <td style="text-align:center;"><button style="color:red;border:none;background:none;cursor:pointer;" onclick="this.closest('tr').remove()">✕</button></td>
+        <td><input type="number" inputmode="decimal" step="any" value="${r.weight ?? ''}" /></td>
+        <td style="text-align:center;"><button style="color:red;border:none;background:none;font-size:1.1rem;cursor:pointer;padding:4px;" onclick="this.closest('tr').remove()">✕</button></td>
       </tr>
     `;
   }
@@ -436,9 +438,9 @@
               target: inputs[1].value.trim(),
               item: inputs[2].value.trim(),
               weight: parseFloat(inputs[3].value) || 0,
-              price: parseFloat(inputs[4].value) || 0,
-              amount: parseFloat(inputs[5].value) || 0,
-              note: inputs[6].value.trim()
+              price: 0,
+              amount: 0,
+              note: ""
             };
           });
 
