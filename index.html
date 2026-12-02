@@ -39,22 +39,79 @@
     .thumb-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; }
     .thumb-strip img { height: 80px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; }
     .batch-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #f8fafc; }
-    .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+    .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
     .batch-thumb { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; background: #fff; table-layout: fixed; }
-    th, td { border: 1px solid var(--border); padding: 6px 4px; text-align: left; }
-    th { background: #f1f5f9; font-weight: 600; text-align: center; }
-    td input {
-      width: 100%;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 8px 6px;
+
+    /* 直式單筆明細卡片樣式 */
+    .receipt-item-card {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e5e7eb;
+      gap: 8px;
+    }
+    .field-row:last-of-type {
+      border-bottom: none;
+    }
+    .field-row label {
+      width: 44px;
+      font-weight: 700;
+      color: #374151;
+      flex-shrink: 0;
       font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+    .field-row input {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      font-size: 16px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
       background: #ffffff;
       color: var(--text);
+      margin-bottom: 0;
     }
-    td input:focus { outline: 2px solid var(--primary); border-color: transparent; background: #fff; }
-    .table-wrap { overflow-x: auto; }
+    .field-row input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+    /* 第 3 排：品項與重量兩個獨立欄位並排 */
+    .split-inputs {
+      display: flex;
+      flex: 1;
+      gap: 8px;
+      min-width: 0;
+    }
+    .split-inputs .input-item {
+      flex: 3;
+    }
+    .split-inputs .input-weight {
+      flex: 2;
+      text-align: right;
+    }
+    .btn-delete-row {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      background-color: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
     .status { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 0.9rem; display: none; line-height: 1.5; }
     .status.info { background: #e0f2fe; color: #0369a1; display: block; }
     .status.ok { background: #dcfce7; color: #166534; display: block; }
@@ -341,7 +398,7 @@
     div.className = "batch-item";
     div.dataset.idx = idx;
 
-    let rowsHtml = item.rows.map(r => buildRowTrHtml(r)).join("");
+    let cardsHtml = item.rows.map(r => buildItemCardHtml(r)).join("");
     div.innerHTML = `
       <div class="batch-header">
         <div style="display:flex; align-items:center; gap:10px;">
@@ -356,39 +413,41 @@
           <button class="btn btn-outline" style="color:red;" onclick="this.closest('.batch-item').remove()">✕ 移除此張</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:28%">日期</th>
-              <th style="width:22%">對象</th>
-              <th style="width:22%">品項</th>
-              <th style="width:18%">重量</th>
-              <th style="width:10%">刪</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
+      <div class="items-list">${cardsHtml}</div>
     `;
     container.appendChild(div);
   }
 
-  function buildRowTrHtml(r) {
+  function buildItemCardHtml(r) {
     return `
-      <tr>
-        <td><input type="text" value="${r.date || ''}" /></td>
-        <td><input type="text" value="${r.target || ''}" /></td>
-        <td><input type="text" value="${r.item || ''}" /></td>
-        <td><input type="number" inputmode="decimal" step="any" value="${r.weight ?? ''}" /></td>
-        <td style="text-align:center;"><button style="color:red;border:none;background:none;font-size:1.1rem;cursor:pointer;padding:4px;" onclick="this.closest('tr').remove()">✕</button></td>
-      </tr>
+      <div class="receipt-item-card">
+        <div class="field-row">
+          <label>日期</label>
+          <input type="text" class="input-date" value="${r.date || ''}" placeholder="YYYY/MM/DD" />
+        </div>
+        <div class="field-row">
+          <label>對象</label>
+          <input type="text" class="input-target" value="${r.target || ''}" placeholder="往來對象" />
+        </div>
+        <div class="field-row">
+          <label>品項</label>
+          <div class="split-inputs">
+            <input type="text" class="input-item" value="${r.item || ''}" placeholder="品項" />
+            <input type="number" inputmode="decimal" step="any" class="input-weight" value="${r.weight ?? ''}" placeholder="重量" />
+          </div>
+        </div>
+        <button type="button" class="btn-delete-row" onclick="this.closest('.receipt-item-card').remove()">✕ 刪除此列</button>
+      </div>
     `;
   }
 
   function addRowToCard(btn) {
-    const tbody = btn.closest(".batch-item").querySelector("tbody");
-    tbody.insertAdjacentHTML("beforeend", buildRowTrHtml({}));
+    const list = btn.closest(".batch-item").querySelector(".items-list");
+    // 自動帶入前一張卡片的日期與對象，方便手動補列時不用重打
+    const lastCard = list.querySelector(".receipt-item-card:last-child");
+    const defaultDate = lastCard ? lastCard.querySelector(".input-date").value : "";
+    const defaultTarget = lastCard ? lastCard.querySelector(".input-target").value : "";
+    list.insertAdjacentHTML("beforeend", buildItemCardHtml({ date: defaultDate, target: defaultTarget }));
   }
 
   async function saveAllBatches() {
@@ -430,19 +489,16 @@
           if (result.status !== "success") throw new Error(result.message);
           logs.push(`第 ${i + 1} 張：${result.message}`);
         } else {
-          const trs = Array.from(card.querySelectorAll("tbody tr"));
-          const rows = trs.map(tr => {
-            const inputs = tr.querySelectorAll("input");
-            return {
-              date: inputs[0].value.trim(),
-              target: inputs[1].value.trim(),
-              item: inputs[2].value.trim(),
-              weight: parseFloat(inputs[3].value) || 0,
-              price: 0,
-              amount: 0,
-              note: ""
-            };
-          });
+          const itemCards = Array.from(card.querySelectorAll(".receipt-item-card"));
+          const rows = itemCards.map(itemCard => ({
+            date: itemCard.querySelector(".input-date").value.trim(),
+            target: itemCard.querySelector(".input-target").value.trim(),
+            item: itemCard.querySelector(".input-item").value.trim(),
+            weight: parseFloat(itemCard.querySelector(".input-weight").value) || 0,
+            price: 0,
+            amount: 0,
+            note: ""
+          }));
 
           const res = await fetch(currentGasUrl, {
             method: "POST",
